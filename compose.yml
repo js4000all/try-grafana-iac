@@ -18,23 +18,20 @@ services:
     restart: unless-stopped
     volumes:
       - mariadb-data:/var/lib/mysql
-      - "./social_media.sql:/docker-entrypoint-initdb.d/1.sql"
     environment:
-      - MYSQL_ROOT_PASSWORD=rdbroot
-      - MYSQL_DATABASE=mydb
-      - MYSQL_USER=user
-      - MYSQL_PASSWORD=rdbpass
+      - MYSQL_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MARIADB_DATABASE}
 
   grafana:
     image: grafana/grafana
     restart: always
     ports:
-      - "21300:3000"
+      - "${GRAFANA_HOST_PORT}:3000"
     volumes:
       - grafana-data:/var/lib/grafana
     environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=grapass
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
     depends_on:
       # - influxdb
       - mariadb
@@ -46,6 +43,13 @@ services:
     working_dir: /workspace
     volumes:
       - .:/workspace
+    environment:
+      TF_VAR_grafana_url: http://grafana:3000
+      TF_VAR_grafana_token: ${GRAFANA_TOKEN}
+      TF_VAR_mariadb_host: mariadb
+      TF_VAR_mariadb_port: 3306
+      TF_VAR_mariadb_admin_username: root
+      TF_VAR_mariadb_admin_password: ${MARIADB_ROOT_PASSWORD}
     init: true
     command: sleep infinity
 
