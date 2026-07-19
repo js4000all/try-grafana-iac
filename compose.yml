@@ -1,0 +1,67 @@
+services:
+  # influxdb:
+  #   image: influxdb:2.7
+  #   restart: unless-stopped
+  #   ports:
+  #     - "21086:8086"
+  #   volumes:
+  #     - influxdb-data:/var/lib/influxdb2
+  #     - ./influxdb-config:/etc/influxdb2
+  #   environment:
+  #     - INFLUXDB_DB=mydb
+  #     - INFLUXDB_ADMIN_USER=admin
+  #     - INFLUXDB_ADMIN_PASSWORD=tspass
+  #     - INFLUXDB_ADMIN_TOKEN=admintoken
+
+  mariadb:
+    image: mariadb
+    restart: unless-stopped
+    volumes:
+      - mariadb-data:/var/lib/mysql
+      - "./social_media.sql:/docker-entrypoint-initdb.d/1.sql"
+    environment:
+      - MYSQL_ROOT_PASSWORD=rdbroot
+      - MYSQL_DATABASE=mydb
+      - MYSQL_USER=user
+      - MYSQL_PASSWORD=rdbpass
+
+  grafana:
+    image: grafana/grafana
+    restart: always
+    ports:
+      - "21300:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=grapass
+    depends_on:
+      # - influxdb
+      - mariadb
+    
+  dev:
+    build: 
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    init: true
+    command: sleep infinity
+
+  # nodered:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.red
+  #   ports:
+  #     - "21880:1880" # Node-REDのデフォルトポートを公開
+  #   volumes:
+  #     - ./nodered-data:/data # データ永続化のためのボリューム
+  #   environment:
+  #     - TZ=Asia/Tokyo # タイムゾーンを設定
+  #   restart: unless-stopped # コンテナが停止したときに再起動
+
+volumes:
+  influxdb-data:
+  mariadb-data:
+  grafana-data:

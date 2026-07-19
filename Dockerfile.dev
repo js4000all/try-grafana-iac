@@ -1,0 +1,29 @@
+FROM python:3-slim
+
+RUN set -x \
+    && apt-get update \
+    && apt-get install -y \
+        curl \
+        git \
+        jq \
+        gnupg \
+        wget \
+        lsb-release \
+    && python3 -m pip install \
+        influxdb-client \
+        mysql-connector-python \
+        pymysql
+RUN set -x \
+    && wget -O - https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(grep -oP '(?<=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | tee /etc/apt/sources.list.d/hashicorp.list \
+    && apt-get update \
+    && apt-get install -y terraform
+RUN set -x \
+    && adduser --gecos "" dev
+
+COPY profile.d/ /etc/profile.d/
+ENV LESSCHARSET=utf-8
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+
+USER dev
