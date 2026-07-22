@@ -9,12 +9,19 @@
     "vscode": {
       "extensions": [
         "esbenp.prettier-vscode",
-        "ms-python.python"
+        "ms-python.python",
+        "HashiCorp.terraform"
       ],
       "settings": {
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "esbenp.prettier-vscode",
-        "terminal.integrated.defaultProfile.linux": "bash -l"
+        "terminal.integrated.defaultProfile.linux": "bash-login",
+        "terminal.integrated.profiles.linux": {
+          "bash-login": {
+            "path": "bash",
+            "args": ["--login"] // または ["-l"]
+          }
+        }
       }
     }
   }
