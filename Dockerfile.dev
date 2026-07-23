@@ -9,6 +9,8 @@ RUN set -x \
         gnupg \
         wget \
         lsb-release \
+        iputils-ping \
+        net-tools \
         mariadb-client \
     && python3 -m pip install \
         influxdb-client \
