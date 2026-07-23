@@ -20,7 +20,6 @@ services:
       - mariadb-data:/var/lib/mysql
     environment:
       - MYSQL_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
-      - MYSQL_DATABASE=${MARIADB_DATABASE}
 
   grafana:
     image: grafana/grafana
@@ -35,9 +34,9 @@ services:
     depends_on:
       # - influxdb
       - mariadb
-    
+
   dev:
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile.dev
     working_dir: /workspace
@@ -50,6 +49,8 @@ services:
       TF_VAR_mariadb_port: 3306
       TF_VAR_mariadb_admin_username: root
       TF_VAR_mariadb_admin_password: ${MARIADB_ROOT_PASSWORD}
+      TF_VAR_app_writer_password: ${MARIADB_APP_WRITER_PASSWORD}
+      TF_VAR_report_reader_password: ${MARIADB_REPORT_READER_PASSWORD}
     init: true
     command: sleep infinity
 
