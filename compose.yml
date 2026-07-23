@@ -45,6 +45,7 @@ services:
     environment:
       TF_VAR_grafana_url: http://grafana:3000
       TF_VAR_grafana_token: ${GRAFANA_TOKEN}
+      TF_VAR_grafana_admin_password: ${GRAFANA_ADMIN_PASSWORD}
       TF_VAR_mariadb_host: mariadb
       TF_VAR_mariadb_port: 3306
       TF_VAR_mariadb_admin_username: root

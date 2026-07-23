@@ -16,6 +16,13 @@ provider "grafana" {
   auth = var.grafana_token
 }
 
+provider "grafana" {
+  alias = "admin"
+
+  url  = var.grafana_url
+  auth = "${var.grafana_admin_user}:${var.grafana_admin_password}"
+}
+
 provider "mysql" {
   endpoint = "mariadb:3306"
   username = var.mariadb_admin_username
